@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerPath Navigator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Success Message */
+        .success-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 1000;
+            font-weight: 600;
+            transform: translateX(400px);
+            transition: transform 0.5s ease;
+        }
+
+        .success-message.show {
+            transform: translateX(0);
+        }
+
+        /* Login/Register Section */
+        .auth-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 60px 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            backdrop-filter: blur(10px);
+            margin-top: 10vh;
+        }
+
+        .auth-section h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .auth-section p {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        .auth-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        /* The main login form */
+        #loginForm {
+            display: block;
+        }
+
+        /* The registration form, initially hidden */
+        #registerForm {
+            display: none;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin: 10px;
+            min-width: 150px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        }
+
+        /* Link to switch between forms */
+        .auth-switch {
+            margin-top: 20px;
+            color: #666;
+            font-size: 1em;
+        }
+
+        .auth-switch a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .auth-switch a:hover {
+            color: #764ba2;
+        }
+
+        /* Career Dashboard */
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-size: 3.5em;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .header p {
+            font-size: 1.3em;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .career-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .career-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .career-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .career-card .icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .career-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .career-card p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        /* Career Path Details */
+        .career-details {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .career-details.active {
+            display: block;
+        }
+
+        .career-title {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .career-title h2 {
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(odd) .timeline-content {
+            margin-left: 0;
+            margin-right: 50%;
+            padding-right: 40px;
+            text-align: right;
+        }
+
+        .timeline-item:nth-child(even) .timeline-content {
+            margin-left: 50%;
+            margin-right: 0;
+            padding-left: 40px;
+        }
+
+        .timeline-content {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 30px;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+        }
+
+        .phase-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .phase-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-start;
+        }
+
+        .timeline-item:nth-child(odd) .options {
+            justify-content: flex-end;
+        }
+
+        .option-tag {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .logout-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 30px;
+            }
+
+            .timeline-item:nth-child(odd) .timeline-content,
+            .timeline-item:nth-child(even) .timeline-content {
+                margin-left: 60px;
+                margin-right: 0;
+                padding-left: 20px;
+                padding-right: 20px;
+                text-align: left;
+            }
+
+            .timeline-item::before {
+                left: 30px;
+                transform: translateX(-50%);
+            }
+
+            .timeline-item:nth-child(odd) .options {
+                justify-content: flex-start;
+            }
+
+            .header h1 {
+                font-size: 2.5em;
+            }
+
+            .auth-section h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Success Message -->
+        <div id="successMessage" class="success-message">
+            Logged in successfully! 🎉
+        </div>
+
+        <!-- Authentication Section -->
+        <div class="auth-section" id="authSection">
+            <h1>🚀 CareerPath Navigator</h1>
+            <p>Your journey to success starts here! Discover your dream career path and the steps to achieve it.</p>
+            
+            <div class="auth-form">
+                <!-- Login Form (Initially visible) -->
+                <div id="loginForm">
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" placeholder="Enter your password" required>
+                    </div>
+                    
+                    <button class="btn" id="loginBtn">Login</button>
+                    <p class="auth-switch">First time user? <a href="#" id="showRegister">Create an account →</a></p>
+                </div>
+
+                <!-- Registration Form (Initially hidden) -->
+                <div id="registerForm">
+                    <div class="form-group">
+                        <label for="register-name">Name</label>
+                        <input type="text" id="register-name" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email</label>
+                        <input type="email" id="register-email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Password</label>
+                        <input type="password" id="register-password" placeholder="Create a password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm-password">Confirm Password</label>
+                        <input type="password" id="confirm-password" placeholder="Confirm your password" required>
+                    </div>
+
+                    <button class="btn btn-secondary" id="registerBtn">Create Account</button>
+                    <p class="auth-switch">Already have an account? <a href="#" id="showLogin">Log in →</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Career Dashboard -->
+        <div class="dashboard" id="dashboard">
+            <button class="logout-btn" id="logoutBtn">Logout</button>
+            
+            <div class="header">
+                <h1>🎯 Choose Your Career Path</h1>
+                <p>Explore different career options and discover the educational journey required to achieve your goals</p>
+            </div>
+
+            <div class="career-grid">
+                <div class="career-card" onclick="showCareerPath('engineer')">
+                    <div class="icon">⚙️</div>
+                    <h3>Engineer</h3>
+                    <p>Build the future with technology, innovation, and problem-solving</p>
+                </div>
+                <div class="career-card" onclick="showCareerPath('doctor')">
+                    <div class="icon">👩‍⚕️</div>
+                    <h3>Doctor</h3>
+                    <p>Heal and save lives through medical expertise and compassion</p>
+                </div>
+                <div class="career-card" onclick="showCareerPath('ca')">
+                    <div class="icon">📊</div>
+                    <h3>Chartered Accountant</h3>
+                    <p>Master finance, auditing, and business advisory services</p>
+                </div>
+                <div class="career-card" onclick="showCareerPath('teacher')">
+                    <div class="icon">📚</div>
+                    <h3>Teacher</h3>
+                    <p>Shape minds and inspire the next generation</p>
+                </div>
+                <div class="career-card" onclick="showCareerPath('ias')">
+                    <div class="icon">🏛️</div>
+                    <h3>IAS Officer</h3>
+                    <p>Serve the nation through civil service and public administration</p>
+                </div>
+                <div class="career-card" onclick="showCareerPath('ips')">
+                    <div class="icon">👮</div>
+                    <h3>IPS Officer</h3>
+                    <p>Maintain law and order, ensure public safety</p>
+                </div>
+                <div class="career-card" onclick="showCareerPath('banking')">
+                    <div class="icon">🏦</div>
+                    <h3>Banking</h3>
+                    <p>Manage finances and drive economic growth</p>
+                </div>
+                <div class="career-card" onclick="showCareerPath('lawyer')">
+                    <div class="icon">⚖️</div>
+                    <h3>Lawyer</h3>
+                    <p>Advocate for justice and uphold the rule of law</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Career Path Details -->
+        <div class="career-details" id="careerDetails">
+            <button class="back-btn" onclick="backToDashboard()">← Back to Careers</button>
+            
+            <div class="career-title">
+                <h2 id="careerTitle">Career Path</h2>
+            </div>
+
+            <div class="timeline" id="timeline"></div>
+        </div>
+    </div>
+
+    <script>
+        // Career path data
+        const careers = {
+            engineer: {
+                title: "⚙️ Engineering Career Path",
+                timeline: [
+                    {
+                        phase: "Foundation (Classes 1-10)",
+                        description: "Build strong fundamentals in Mathematics and Science. Focus on logical thinking and problem-solving skills.",
+                        options: ["CBSE", "ICSE", "State Board"]
+                    },
+                    {
+                        phase: "Choose Your Stream (Class 11-12)",
+                        description: "Select Science stream with Physics, Chemistry, Mathematics (PCM). Maintain good grades and start JEE preparation.",
+                        options: ["PCM with English", "Additional subjects: Computer Science/Biology"]
+                    },
+                    {
+                        phase: "Entrance Preparation",
+                        description: "Prepare for engineering entrance exams while completing 12th grade.",
+                        options: ["JEE Main", "JEE Advanced", "State CETs (EAMCET, KCET, etc.)", "Private University Exams"]
+                    },
+                    {
+                        phase: "Higher Education Options",
+                        description: "Choose between different pathways based on your performance and career goals.",
+                        options: ["Bachelor's Degree (B.Tech/B.E.)", "Diploma (3 years)", "Integrated M.Tech (5 years)"]
+                    },
+                    {
+                        phase: "Bachelor's Degree Path",
+                        description: "4-year engineering degree from recognized institutions.",
+                        options: ["IITs (Premium institutes)", "NITs (National institutes)", "State Government Colleges", "Private Universities"]
+                    },
+                    {
+                        phase: "Specialization Areas",
+                        description: "Choose your engineering specialization based on interest and market demand.",
+                        options: ["Computer Science", "Mechanical", "Electrical", "Civil", "Electronics", "Chemical", "Aerospace"]
+                    },
+                    {
+                        phase: "Career Development",
+                        description: "Build practical skills through internships, projects, and certifications.",
+                        options: ["Internships", "Live Projects", "Industry Certifications", "Research Work"]
+                    },
+                    {
+                        phase: "Career Options",
+                        description: "Multiple paths available after completing engineering education.",
+                        options: ["Software Developer", "Design Engineer", "Project Manager", "Entrepreneur", "Higher Studies (M.Tech/MBA)", "Government Jobs"]
+                    }
+                ]
+            },
+            doctor: {
+                title: "👩‍⚕️ Medical Career Path",
+                timeline: [
+                    {
+                        phase: "Foundation (Classes 1-10)",
+                        description: "Excel in Science subjects, particularly Biology and Chemistry. Develop strong analytical skills.",
+                        options: ["Focus on Biology", "Chemistry", "Physics", "Mathematics"]
+                    },
+                    {
+                        phase: "Pre-Medical (Class 11-12)",
+                        description: "Choose Science with PCB (Physics, Chemistry, Biology). Maintain excellent grades.",
+                        options: ["PCB with English", "Additional: Mathematics/Psychology"]
+                    },
+                    {
+                        phase: "Medical Entrance Preparation",
+                        description: "Intensive preparation for medical entrance examinations.",
+                        options: ["NEET-UG", "AIIMS", "State Medical Exams"]
+                    },
+                    {
+                        phase: "MBBS (Bachelor of Medicine)",
+                        description: "5.5 years of medical education including 1 year internship.",
+                        options: ["Government Medical Colleges", "Private Medical Colleges", "Abroad (if qualified)"]
+                    },
+                    {
+                        phase: "Internship & License",
+                        description: "Complete mandatory internship and obtain medical license.",
+                        options: ["Rotating Internship", "Medical License Registration", "Medical Council Registration"]
+                    },
+                    {
+                        phase: "Specialization (MD/MS)",
+                        description: "3-year postgraduate specialization through NEET-PG.",
+                        options: ["MD (Medicine)", "MS (Surgery)", "Various Specializations", "Super Specialization (DM/MCh)"]
+                    },
+                    {
+                        phase: "Practice & Career",
+                        description: "Establish medical practice or join healthcare institutions.",
+                        options: ["Private Practice", "Hospital Employment", "Government Service", "Medical Research", "Medical Education"]
+                    }
+                ]
+            },
+            ca: {
+                title: "📊 Chartered Accountancy Path",
+                timeline: [
+                    {
+                        phase: "Foundation (Classes 1-10)",
+                        description: "Develop strong mathematical and analytical skills. Focus on accounts and business studies if available.",
+                        options: ["Mathematics", "Business Studies", "Economics"]
+                    },
+                    {
+                        phase: "Class 11-12 Stream Choice",
+                        description: "Commerce stream preferred, but not mandatory. Science and Arts students can also pursue CA.",
+                        options: ["Commerce with Maths", "Commerce without Maths", "Science/Arts (alternative entry)"]
+                    },
+                    {
+                        phase: "CA Foundation",
+                        description: "Entry-level examination for CA course. Can be attempted after 10th.",
+                        options: ["Direct entry after 10th", "After 12th Commerce", "After Graduation"]
+                    },
+                    {
+                        phase: "CA Intermediate",
+                        description: "Second level of CA course with practical training component.",
+                        options: ["Group 1 & 2 exams", "9 months Articleship", "Information Technology Training", "Advanced ITT & GMCS"]
+                    },
+                    {
+                        phase: "CA Final",
+                        description: "Final level examination with extensive practical experience.",
+                        options: ["2.5 years remaining Articleship", "Group 1 & 2 Final exams", "Optional subjects"]
+                    },
+                    {
+                        phase: "Membership & Career",
+                        description: "Become a qualified Chartered Accountant with diverse career opportunities.",
+                        options: ["Independent Practice", "Corporate Jobs", "Government Service", "Consulting", "Financial Advisory", "Academia"]
+                    }
+                ]
+            },
+            teacher: {
+                title: "📚 Teaching Career Path",
+                timeline: [
+                    {
+                        phase: "Foundation (Classes 1-10)",
+                        description: "Excel in the subject you wish to teach. Develop communication and leadership skills.",
+                        options: ["Subject Excellence", "Communication Skills", "Leadership Activities"]
+                    },
+                    {
+                        phase: "Class 11-12 Specialization",
+                        description: "Choose stream based on teaching interest - Science, Commerce, or Arts.",
+                        options: ["Science (for Math/Science teaching)", "Commerce (for Business subjects)", "Arts (for Languages/Social Sciences)"]
+                    },
+                    {
+                        phase: "Bachelor's Degree",
+                        description: "Graduate in the subject you want to teach with minimum 50% marks.",
+                        options: ["B.Sc (Science subjects)", "B.Com (Commerce)", "B.A (Arts/Languages)", "Specialized degrees"]
+                    },
+                    {
+                        phase: "Teaching Qualification",
+                        description: "Obtain teaching qualification through B.Ed or equivalent programs.",
+                        options: ["B.Ed (2 years)", "Integrated B.A/B.Sc B.Ed (4 years)", "D.Ed (for primary teaching)"]
+                    },
+                    {
+                        phase: "Eligibility Tests",
+                        description: "Clear teaching eligibility tests for different levels.",
+                        options: ["CTET (Central)", "State TETs", "UGC NET (for college teaching)", "SET (State level)"]
+                    },
+                    {
+                        phase: "Career Opportunities",
+                        description: "Various teaching positions available at different educational levels.",
+                        options: ["Primary School Teacher", "Secondary Teacher", "Higher Secondary", "College Lecturer", "Private Tutoring", "Online Teaching"]
+                    },
+                    {
+                        phase: "Growth & Specialization",
+                        description: "Advance your teaching career through higher qualifications.",
+                        options: ["M.Ed (Master's)", "Ph.D (Research)", "Educational Administration", "Curriculum Development", "Educational Technology"]
+                    }
+                ]
+            },
+            ias: {
+                title: "🏛️ IAS Officer Career Path",
+                timeline: [
+                    {
+                        phase: "Foundation (Classes 1-10)",
+                        description: "Build strong foundation in all subjects. Develop reading habits and awareness about current affairs.",
+                        options: ["General Studies", "Current Affairs Reading", "Newspaper Reading Habit"]
+                    },
+                    {
+                        phase: "Class 11-12 (Any Stream)",
+                        description: "IAS allows any stream. Choose based on interest for optional subject in UPSC.",
+                        options: ["Science (for Science optionals)", "Commerce (for Economics optional)", "Arts (for Literature/History optionals)"]
+                    },
+                    {
+                        phase: "Bachelor's Degree",
+                        description: "Graduate in any discipline from recognized university. Minimum qualification for UPSC.",
+                        options: ["Any Degree", "Maintain good academic record", "Develop writing skills", "Stay updated with current affairs"]
+                    },
+                    {
+                        phase: "UPSC Preparation",
+                        description: "Intensive preparation for one of India's toughest examinations.",
+                        options: ["Self Study", "Coaching Institutes", "Online Preparation", "Study Groups", "Mock Tests"]
+                    },
+                    {
+                        phase: "UPSC CSE Stages",
+                        description: "Three-stage selection process conducted by Union Public Service Commission.",
+                        options: ["Preliminary Exam", "Main Exam (9 papers)", "Personal Interview", "Document Verification"]
+                    },
+                    {
+                        phase: "Training & Service",
+                        description: "Foundation course and specialized training followed by field postings.",
+                        options: ["LBSNAA Training", "District Collector", "Various Ministries", "State Cadre Service", "Central Deputation"]
+                    },
+                    {
+                        phase: "Career Progression",
+                        description: "Rise through various administrative positions serving the nation.",
+                        options: ["Sub Collector", "District Collector", "Commissioner", "Secretary to Govt", "Chief Secretary"]
+                    }
+                ]
+            },
+            ips: {
+                title: "👮 IPS Officer Career Path",
+                timeline: [
+                    {
+                        phase: "Foundation (Classes 1-10)",
+                        description: "Develop physical fitness, leadership qualities, and strong general knowledge.",
+                        options: ["Physical Fitness", "General Awareness", "Leadership Skills"]
+                    },
+                    {
+                        phase: "Class 11-12 (Any Stream)",
+                        description: "Any stream acceptable. Focus on developing analytical and communication skills.",
+                        options: ["Science/Commerce/Arts", "Physical Fitness", "Personality Development"]
+                    },
+                    {
+                        phase: "Bachelor's Degree",
+                        description: "Graduate degree from recognized university with focus on current affairs.",
+                        options: ["Any Graduate Degree", "Law (advantageous)", "Physical Training", "Current Affairs"]
+                    },
+                    {
+                        phase: "UPSC Preparation",
+                        description: "Same examination as IAS but with preference for police service.",
+                        options: ["UPSC CSE Preparation", "Optional Subject Choice", "Interview Preparation", "Physical Standards"]
+                    },
+                    {
+                        phase: "Selection Process",
+                        description: "Clear UPSC CSE and opt for Indian Police Service based on rank.",
+                        options: ["Preliminary Exam", "Main Exam", "Personal Interview", "Medical & Physical Tests"]
+                    },
+                    {
+                        phase: "Police Training",
+                        description: "Specialized training at National Police Academy and state police academies.",
+                        options: ["NPA Hyderabad", "State Police Academy", "On-field Training", "Weapons Training"]
+                    },
+                    {
+                        phase: "Police Service Career",
+                        description: "Serve in various capacities maintaining law and order.",
+                        options: ["ASP", "SP", "DIG", "IG", "DGP", "Specialized Units", "Central Deputation"]
+                    }
+                ]
+            },
+            banking: {
+                title: "🏦 Banking Career Path",
+                timeline: [
+                    {
+                        phase: "Foundation (Classes 1-10)",
+                        description: "Strong mathematics and develop interest in economics and business.",
+                        options: ["Mathematics", "Basic Economics", "Computer Knowledge"]
+                    },
+                    {
+                        phase: "Class 11-12 Stream",
+                        description: "Commerce preferred but any stream acceptable for banking career.",
+                        options: ["Commerce with Maths", "Science/Arts (alternative)", "Economics", "Business Studies"]
+                    },
+                    {
+                        phase: "Bachelor's Degree",
+                        description: "Graduate degree in any discipline. Commerce/Economics preferred.",
+                        options: ["B.Com", "B.A Economics", "BBA", "Any Graduate Degree", "Banking Diplomas"]
+                    },
+                    {
+                        phase: "Banking Exams Preparation",
+                        description: "Prepare for various banking recruitment examinations.",
+                        options: ["SBI PO/Clerk", "IBPS PO/Clerk", "RBI Grade B", "NABARD", "Other Bank Exams"]
+                    },
+                    {
+                        phase: "Banking Entry Levels",
+                        description: "Different entry points available in banking sector.",
+                        options: ["Bank Clerk", "Probationary Officer", "Specialist Officer", "Management Trainee"]
+                    },
+                    {
+                        phase: "Professional Development",
+                        description: "Continuous learning and certification for career advancement.",
+                        options: ["JAIIB", "CAIIB", "FRM", "CFA", "MBA Finance", "Banking Certifications"]
+                    },
+                    {
+                        phase: "Career Growth",
+                        description: "Progress through various banking positions and specializations.",
+                        options: ["Assistant Manager", "Manager", "Senior Manager", "General Manager", "Specialized Banking", "Investment Banking"]
+                    }
+                ]
+            },
+            lawyer: {
+                title: "⚖️ Legal Career Path",
+                timeline: [
+                    {
+                        phase: "Foundation (Classes 1-10)",
+                        description: "Develop strong language skills, logical reasoning, and general awareness.",
+                        options: ["English Proficiency", "Logical Reasoning", "General Knowledge"]
+                    },
+                    {
+                        phase: "Class 11-12 Stream",
+                        description: "Any stream is acceptable. Arts/Humanities with political science and history can be beneficial.",
+                        options: ["Arts/Humanities", "Science", "Commerce"]
+                    },
+                    {
+                        phase: "Integrated Law Course (After 12th)",
+                        description: "Five-year integrated law program. Most common path.",
+                        options: ["BA LLB", "BBA LLB", "B.Sc LLB", "CLAT, AILET, LSAT-India"]
+                    },
+                    {
+                        phase: "Bachelor's Degree followed by Law",
+                        description: "Three-year LLB course after completing a bachelor's degree.",
+                        options: ["Any Bachelor's Degree", "LLB (3 years)", "Entrance Exams (e.g., DU LLB)"]
+                    },
+                    {
+                        phase: "Professional Practice",
+                        description: "Pass the Bar Council of India exam and register to practice.",
+                        options: ["All India Bar Examination (AIBE)", "Enroll with State Bar Council", "Internship"]
+                    },
+                    {
+                        phase: "Specialization Areas",
+                        description: "Choose an area of law to specialize in based on interest.",
+                        options: ["Criminal Law", "Civil Law", "Corporate Law", "Cyber Law", "Intellectual Property Law", "Environmental Law"]
+                    },
+                    {
+                        phase: "Career Options",
+                        description: "Diverse career options within the legal field.",
+                        options: ["Corporate Lawyer", "Litigator", "Judicial Services", "Public Prosecutor", "Legal Advisor", "Law Professor"]
+                    }
+                ]
+            }
+        };
+
+        // DOM Elements
+        const authSection = document.getElementById('authSection');
+        const dashboard = document.getElementById('dashboard');
+        const careerDetails = document.getElementById('careerDetails');
+        const successMessage = document.getElementById('successMessage');
+
+        // Form Containers
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        
+        // Buttons and Links
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const showRegisterLink = document.getElementById('showRegister');
+        const showLoginLink = document.getElementById('showLogin');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // Login inputs
+        const loginEmailInput = document.getElementById('login-email');
+        const loginPasswordInput = document.getElementById('login-password');
+
+        // Register inputs
+        const registerNameInput = document.getElementById('register-name');
+        const registerEmailInput = document.getElementById('register-email');
+        const registerPasswordInput = document.getElementById('register-password');
+        const confirmPasswordInput = document.getElementById('confirm-password');
+
+        function showSuccessMessage(message) {
+            successMessage.textContent = message;
+            successMessage.classList.add('show');
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 3000); // Hide after 3 seconds
+        }
+
+        function showDashboard() {
+            authSection.style.display = 'none';
+            dashboard.classList.add('active');
+            careerDetails.classList.remove('active');
+        }
+
+        function showCareerDetails(careerKey) {
+            dashboard.classList.remove('active');
+            careerDetails.classList.add('active');
+
+            const career = careers[careerKey];
+            document.getElementById('careerTitle').textContent = career.title;
+            const timelineContainer = document.getElementById('timeline');
+            timelineContainer.innerHTML = ''; // Clear previous content
+
+            career.timeline.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'timeline-item';
+                itemDiv.innerHTML = `
+                    <div class="timeline-content">
+                        <h4 class="phase-title">${item.phase}</h4>
+                        <p class="phase-description">${item.description}</p>
+                        <div class="options">
+                            ${item.options.map(option => `<span class="option-tag">${option}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+                timelineContainer.appendChild(itemDiv);
+            });
+        }
+        
+        function backToDashboard() {
+            dashboard.classList.add('active');
+            careerDetails.classList.remove('active');
+        }
+
+        function logout() {
+            dashboard.classList.remove('active');
+            careerDetails.classList.remove('active');
+            authSection.style.display = 'block';
+            loginEmailInput.value = '';
+            loginPasswordInput.value = '';
+            registerNameInput.value = '';
+            registerEmailInput.value = '';
+            registerPasswordInput.value = '';
+            confirmPasswordInput.value = '';
+            loginForm.style.display = 'block'; // Ensure the login form is shown on logout
+            registerForm.style.display = 'none';
+        }
+
+        // Event listener to switch to the registration form
+        showRegisterLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'block';
+        });
+
+        // Event listener to switch back to the login form
+        showLoginLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginForm.style.display = 'block';
+            registerForm.style.display = 'none';
+        });
+
+        // Event listener for the login button
+        loginBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (loginEmailInput.value.trim() !== '' && loginPasswordInput.value.trim() !== '') {
+                showSuccessMessage('Logged in successfully!');
+                showDashboard();
+            } else {
+                alert('Please enter your email and password.');
+            }
+        });
+
+        // Event listener for the register button
+        registerBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (registerNameInput.value.trim() !== '' && registerEmailInput.value.trim() !== '' && registerPasswordInput.value.trim() !== '' && confirmPasswordInput.value.trim() !== '') {
+                if (registerPasswordInput.value !== confirmPasswordInput.value) {
+                    alert('Passwords do not match. Please try again.');
+                } else {
+                    showSuccessMessage('Account created successfully! 🎉');
+                    showDashboard();
+                }
+            } else {
+                alert('Please fill out all fields to create an account.');
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            logout();
+        });
+        
+        function showCareerPath(pathKey) {
+            showCareerDetails(pathKey);
+        }
+    </script>
+</body>
+</html>
